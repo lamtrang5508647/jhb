@@ -4,15 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10131b">
-  <title>嵇洪彬的工作</title>
-  <meta name="description" content="从上海码字写公众号，到广州带团队做 AI 内容。用 116 秒，看我走过的七家公司。">
+  <title>火稚鸡的工作</title>
+  <meta name="author" content="火稚鸡">
+  <meta name="description" content="从上海写稿到广州做 AI 内容。用两分钟，看火稚鸡走过的七家公司。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="嵇洪彬的工作">
-  <meta property="og:description" content="从上海码字写公众号，到广州带团队做 AI 内容。用 116 秒，看我走过的七家公司。">
+  <meta property="og:title" content="火稚鸡的工作">
+  <meta property="og:description" content="从上海写稿到广州做 AI 内容。用两分钟，看火稚鸡走过的七家公司。">
   <meta property="og:url" content="https://lamtrang5508647.github.io/jhb/">
-  <meta property="og:image" content="https://lamtrang5508647.github.io/jhb/cover.jpg">
+  <meta property="og:image" content="https://lamtrang5508647.github.io/jhb/cover.jpg?v=bc7b00ab86bc">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://lamtrang5508647.github.io/jhb/cover.jpg?v=bc7b00ab86bc">
   <link rel="canonical" href="https://lamtrang5508647.github.io/jhb/">
+  <link rel="preload" as="image" href="./poster.webp?v=294d3539edfd" fetchpriority="high">
   <link rel="icon" href="data:,">
   <style>
     *{box-sizing:border-box}html{background:#10131b;color:#f3e8d1;color-scheme:dark}
@@ -24,11 +27,13 @@
     button{cursor:pointer}
     .start{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);min-height:44px;padding:7px 22px;border:1px solid #efcd8f;border-radius:30px;background:#1a1c25ed;color:#fff0d0;font-weight:600;white-space:nowrap}
     .start[hidden]{display:none}
-    .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px}
+    .bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-top:10px}
     h1{margin:0;font-family:Georgia,"Songti SC",SimSun,serif;font-size:clamp(19px,3vw,29px);font-weight:550}
-    nav{display:flex;align-items:center;gap:17px}
+    nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px 17px}
     nav a,nav button{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:15px}
-    #share{color:#f4d49e}
+    #share,#contact a{color:#f4d49e}
+    [hidden]{display:none!important}
+    #contact{justify-content:center;margin:8px 0 0}
     #feedback:empty{display:none}#feedback{margin:8px 0 0;color:#ddcfb5;font-size:14px}
     #copy-url{width:100%;margin-top:8px;padding:10px}
     @media (max-width:650px){main{padding:0}.bar,#feedback{padding-inline:12px}}
@@ -38,49 +43,82 @@
 <body>
   <main>
     <div class="stage">
-      <video id="film" width="1280" height="720" autoplay loop playsinline webkit-playsinline
-        x5-playsinline preload="metadata" poster="./cover.jpg" aria-label="嵇洪彬的工作，有声动画">
-        <source src="./film.mp4" type="video/mp4">
-        <a href="./animation.html">打开互动动画</a>
+      <video id="film" width="1280" height="720" autoplay  playsinline webkit-playsinline
+        x5-playsinline preload="metadata" poster="./poster.webp?v=294d3539edfd" aria-label="火稚鸡的工作，有声动画">
+        <source src="./film.mp4?v=d061562e5c58" type="video/mp4">
+        <a href="./animation.html?v=50019fecc899">打开互动动画</a>
       </video>
       <button class="start" id="start" type="button">有声播放</button>
     </div>
     <div class="bar">
-      <h1>嵇洪彬的工作</h1>
+      <h1>火稚鸡的工作</h1>
       <nav aria-label="观看与分享">
-        <a href="./animation.html">互动动画</a>
+        <button id="replay" type="button" hidden>重新播放</button>
+        <a id="interactive-link" href="./animation.html?v=50019fecc899">互动动画</a>
         <button id="share" type="button">分享网页</button>
       </nav>
     </div>
+    <nav id="contact" aria-label="联系火稚鸡" data-seconds="5" hidden>
+      <a href="tel:15776609743">拨打电话</a>
+      <button id="copy-phone" type="button" data-phone="15776609743">复制号码</button>
+    </nav>
     <p id="feedback" role="status"></p>
-    <input id="copy-url" aria-label="分享网址" readonly hidden>
+    <input id="copy-url" aria-label="复制文本" readonly hidden>
   </main>
   <script>
     (function(){
       var video=document.getElementById('film'), start=document.getElementById('start');
       var feedback=document.getElementById('feedback'), copy=document.getElementById('copy-url');
       var url=document.querySelector('link[rel="canonical"]').href;
+      var replay=document.getElementById('replay'), contact=document.getElementById('contact');
+      var finished=false, unavailable=false;
+      function showContact(){
+        if(contact) contact.hidden=!finished && !(isFinite(video.duration) &&
+          video.currentTime >= video.duration - Number(contact.dataset.seconds));
+      }
       function play(){
-        if(video.error){location.href='./animation.html';return}
+        if(unavailable || video.error){location.href=document.getElementById('interactive-link').href;return}
+        if(finished){
+          finished=false;
+          replay.hidden=true;
+          video.currentTime=0;
+          showContact();
+        }
         video.muted=false;
         var p=video.play();
         if(p&&p.catch)p.catch(function(){if(video.paused)start.hidden=false});
       }
       start.addEventListener('click',play);
+      replay.addEventListener('click',play);
+      video.addEventListener('click',function(){if(!start.hidden && !finished)play()});
       video.addEventListener('playing',function(){start.hidden=true;video.controls=true});
-      function fail(){start.hidden=false;start.innerText='打开互动动画';start.onclick=function(){location.href='./animation.html'}}
+      video.addEventListener('timeupdate',showContact);
+      video.addEventListener('seeked',showContact);
+      video.addEventListener('ended',function(){
+        if(video.loop) return;
+        finished=true;
+        video.controls=false;
+        start.hidden=true;
+        replay.hidden=false;
+        // Retain a decoded frame on browsers that otherwise redisplay their poster.
+        if(video.duration>0)video.currentTime=Math.max(0,video.duration-.04);
+        showContact();
+      });
+      function fail(){unavailable=true;start.hidden=false;start.textContent='打开互动动画'}
       video.addEventListener('error',fail);
       var source=video.querySelector('source');if(source)source.addEventListener('error',fail);
       play();
-      function copyLink(){
-        function manual(){copy.hidden=false;copy.value=url;copy.focus();copy.select();feedback.textContent='长按选中的网址即可复制。'}
+      function copyText(text,label){
+        function manual(){copy.hidden=false;copy.value=text;copy.setAttribute('aria-label',label);copy.focus();copy.select();feedback.textContent='长按选中的'+label+'即可复制。'}
         if(navigator.clipboard&&navigator.clipboard.writeText){
-          navigator.clipboard.writeText(url).then(function(){feedback.textContent='链接已复制，可以转发。'},manual);
+          navigator.clipboard.writeText(text).then(function(){copy.hidden=true;feedback.textContent=label+'已复制。'},manual);
         }else{manual()}
       }
+      var phoneButton=document.getElementById('copy-phone');
+      if(phoneButton)phoneButton.addEventListener('click',function(){copyText(phoneButton.dataset.phone,'电话号码')});
       document.getElementById('share').addEventListener('click',function(){
-        if(!navigator.share){copyLink();return}
-        navigator.share({title:document.title,url:url}).catch(function(e){if(e.name!=='AbortError')copyLink()});
+        if(!navigator.share){copyText(url,'链接');return}
+        navigator.share({title:document.title,url:url}).catch(function(e){if(e.name!=='AbortError')copyText(url,'链接')});
       });
     }());
   </script>
